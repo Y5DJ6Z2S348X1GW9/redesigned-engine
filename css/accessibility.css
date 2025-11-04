@@ -1,0 +1,446 @@
+/* ===================================
+   辅助功能样式
+   =================================== */
+
+/* 跳过导航链接 */
+.skip-to-content {
+  position: absolute;
+  top: -40px;
+  left: 0;
+  background: var(--color-primary);
+  color: white;
+  padding: var(--spacing-sm) var(--spacing-md);
+  text-decoration: none;
+  border-radius: 0 0 var(--radius-md) 0;
+  z-index: 100;
+  transition: top 0.3s;
+}
+
+.skip-to-content:focus {
+  top: 0;
+  outline: 3px solid var(--color-warning);
+  outline-offset: 2px;
+}
+
+/* 屏幕阅读器专用文本 */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+.sr-only-focusable:active,
+.sr-only-focusable:focus {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip: auto;
+  white-space: normal;
+}
+
+/* 焦点可见性增强 */
+*:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* 按钮焦点样式 */
+.btn:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px rgba(74, 144, 226, 0.2);
+}
+
+.btn-secondary:focus-visible {
+  outline-color: var(--color-text);
+  box-shadow: 0 0 0 6px rgba(44, 62, 80, 0.1);
+}
+
+.btn-success:focus-visible {
+  outline-color: var(--color-success);
+  box-shadow: 0 0 0 6px rgba(80, 200, 120, 0.2);
+}
+
+/* 链接焦点样式 */
+a:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+  background-color: rgba(74, 144, 226, 0.1);
+  border-radius: var(--radius-sm);
+}
+
+/* 输入框焦点样式 */
+.form-input:focus-visible,
+.form-select:focus-visible,
+.form-textarea:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 0;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 4px rgba(74, 144, 226, 0.15);
+}
+
+/* 复选框和单选框焦点样式 */
+.form-check-input:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(74, 144, 226, 0.15);
+}
+
+/* 上传区域焦点样式 */
+.upload-area:focus-within {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 6px rgba(74, 144, 226, 0.15);
+}
+
+/* 卡片焦点样式 */
+.card:focus-within {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* 键盘导航指示器 */
+.keyboard-nav-active *:focus {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* 高对比度模式支持 */
+@media (prefers-contrast: high) {
+  :root {
+    --color-text: #000000;
+    --color-background: #FFFFFF;
+    --color-border: #000000;
+  }
+  
+  .btn {
+    border: 2px solid currentColor;
+  }
+  
+  .btn-primary {
+    background-color: #0000FF;
+    color: #FFFFFF;
+    border-color: #0000FF;
+  }
+  
+  .btn-secondary {
+    background-color: #FFFFFF;
+    color: #000000;
+    border-color: #000000;
+  }
+  
+  .btn-success {
+    background-color: #008000;
+    color: #FFFFFF;
+    border-color: #008000;
+  }
+  
+  .btn-error {
+    background-color: #FF0000;
+    color: #FFFFFF;
+    border-color: #FF0000;
+  }
+  
+  a {
+    color: #0000FF;
+    text-decoration: underline;
+  }
+  
+  *:focus-visible {
+    outline: 4px solid #000000;
+    outline-offset: 2px;
+  }
+}
+
+/* 减少透明度模式 */
+@media (prefers-reduced-transparency) {
+  .app-header {
+    background: var(--color-surface);
+    backdrop-filter: none;
+  }
+  
+  .card,
+  .content-section,
+  .upload-area {
+    background: var(--color-surface);
+  }
+}
+
+/* 深色模式支持 */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-background: #1A202C;
+    --color-background-alt: #2D3748;
+    --color-surface: #2D3748;
+    --color-surface-hover: #374151;
+    --color-text: #F7FAFC;
+    --color-text-secondary: #E2E8F0;
+    --color-text-light: #CBD5E0;
+    --color-text-lighter: #A0AEC0;
+    --color-border: #4A5568;
+    --color-border-light: #374151;
+    --color-border-dark: #718096;
+  }
+  
+  body {
+    background: linear-gradient(135deg, #1A202C 0%, #2D3748 100%);
+  }
+  
+  .app-header {
+    background: linear-gradient(to bottom, rgba(45, 55, 72, 0.98), rgba(45, 55, 72, 0.95));
+    border-bottom-color: var(--color-border);
+  }
+  
+  .upload-area {
+    background: linear-gradient(135deg, var(--color-surface) 0%, var(--color-background-alt) 100%);
+  }
+  
+  .card,
+  .content-section {
+    background: linear-gradient(135deg, var(--color-surface) 0%, rgba(45, 55, 72, 0.95) 100%);
+  }
+}
+
+/* 文本大小调整支持 */
+@media (min-width: 1px) {
+  html {
+    font-size: 16px;
+  }
+  
+  @supports (font-size: clamp(14px, 1vw, 18px)) {
+    html {
+      font-size: clamp(14px, 1vw, 18px);
+    }
+  }
+}
+
+/* 触摸目标大小 */
+.btn,
+.form-check-input,
+.form-input,
+.form-select,
+a {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.btn-sm {
+  min-height: 36px;
+  min-width: 36px;
+}
+
+/* 错误状态的辅助功能 */
+.form-input[aria-invalid="true"],
+.form-select[aria-invalid="true"],
+.form-textarea[aria-invalid="true"] {
+  border-color: var(--color-error);
+  border-width: 2px;
+}
+
+.form-input[aria-invalid="true"]:focus,
+.form-select[aria-invalid="true"]:focus,
+.form-textarea[aria-invalid="true"]:focus {
+  outline-color: var(--color-error);
+  box-shadow: 0 0 0 4px rgba(231, 76, 60, 0.15);
+}
+
+/* 必填字段指示器 */
+.form-label[aria-required="true"]::after,
+.form-label.required::after {
+  content: " *";
+  color: var(--color-error);
+  font-weight: bold;
+}
+
+/* 禁用状态的辅助功能 */
+.btn:disabled,
+.btn[aria-disabled="true"],
+.form-input:disabled,
+.form-input[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* 加载状态的辅助功能 */
+.btn[aria-busy="true"] {
+  position: relative;
+  color: transparent;
+}
+
+.btn[aria-busy="true"]::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px;
+  border: 3px solid rgba(255, 255, 255, 0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+/* 实时区域 */
+.live-region {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+/* 对话框/模态框辅助功能 */
+.modal[role="dialog"] {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: var(--z-modal);
+}
+
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: var(--z-modal-backdrop);
+}
+
+/* 工具提示辅助功能 */
+.tooltip[role="tooltip"] {
+  z-index: var(--z-tooltip);
+}
+
+/* 进度条辅助功能 */
+.progress-bar[role="progressbar"] {
+  position: relative;
+}
+
+/* 标签页辅助功能 */
+.tab[role="tab"] {
+  cursor: pointer;
+}
+
+.tab[role="tab"]:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.tab[role="tab"][aria-selected="true"] {
+  font-weight: 600;
+  border-bottom: 3px solid var(--color-primary);
+}
+
+/* 列表辅助功能 */
+.list-group[role="list"] .list-group-item[role="listitem"]:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+/* 菜单辅助功能 */
+.menu[role="menu"] {
+  list-style: none;
+}
+
+.menu-item[role="menuitem"]:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+  background-color: var(--color-background);
+}
+
+/* 警告和通知的辅助功能 */
+.alert[role="alert"] {
+  padding-left: calc(var(--spacing-lg) + 24px);
+  position: relative;
+}
+
+.alert[role="alert"]::before {
+  content: '';
+  position: absolute;
+  left: var(--spacing-lg);
+  top: 50%;
+  transform: translateY(-50%);
+  width: 20px;
+  height: 20px;
+}
+
+.alert-success[role="alert"]::before {
+  content: '✓';
+  color: var(--color-success);
+  font-weight: bold;
+  font-size: var(--font-size-lg);
+}
+
+.alert-error[role="alert"]::before {
+  content: '✗';
+  color: var(--color-error);
+  font-weight: bold;
+  font-size: var(--font-size-lg);
+}
+
+.alert-warning[role="alert"]::before {
+  content: '⚠';
+  color: var(--color-warning);
+  font-weight: bold;
+  font-size: var(--font-size-lg);
+}
+
+/* 打印样式辅助功能 */
+@media print {
+  .skip-to-content,
+  .btn,
+  .controls-section {
+    display: none;
+  }
+  
+  * {
+    color: #000000 !important;
+    background: #FFFFFF !important;
+  }
+  
+  a {
+    text-decoration: underline;
+  }
+  
+  a[href]::after {
+    content: " (" attr(href) ")";
+  }
+}
+
+/* Windows高对比度模式 */
+@media screen and (-ms-high-contrast: active) {
+  .btn {
+    border: 2px solid currentColor;
+  }
+  
+  *:focus {
+    outline: 3px solid currentColor;
+  }
+}
+
+/* 强制颜色模式 */
+@media (forced-colors: active) {
+  .btn {
+    border: 2px solid ButtonText;
+  }
+  
+  .btn:focus-visible {
+    outline: 3px solid Highlight;
+  }
+  
+  .upload-area {
+    border: 2px dashed ButtonText;
+  }
+}

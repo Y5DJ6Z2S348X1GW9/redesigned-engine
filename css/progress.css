@@ -1,0 +1,494 @@
+/* ===================================
+   进度指示器样式
+   =================================== */
+
+/* 进度容器 */
+.progress-container {
+  display: none;
+  width: 100%;
+  padding: var(--spacing-xl);
+  background-color: var(--color-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.progress-container.show {
+  display: block;
+  animation: slideDown 0.3s ease-out;
+}
+
+/* 进度条包装器 */
+.progress-wrapper {
+  margin-bottom: var(--spacing-md);
+}
+
+.progress-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-sm);
+}
+
+.progress-label {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.progress-percentage {
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+/* 进度条 */
+.progress-bar-container {
+  position: relative;
+  width: 100%;
+  height: 14px;
+  background: linear-gradient(to right, var(--color-border-light) 0%, var(--color-background) 50%, var(--color-border-light) 100%);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  box-shadow: var(--shadow-inner);
+  border: 1px solid var(--color-border);
+}
+
+.progress-bar {
+  position: relative;
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-primary) 0%, var(--color-primary-light) 50%, var(--color-primary) 100%);
+  border-radius: var(--radius-full);
+  transition: width 0.3s ease-out;
+  box-shadow: 0 0 12px rgba(74, 144, 226, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.progress-bar::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.3) 50%,
+    transparent 100%
+  );
+  animation: shimmer 2s infinite;
+}
+
+/* 进度条动画效果 */
+.progress-bar.animated {
+  animation: progressPulse 1.5s ease-in-out infinite;
+}
+
+@keyframes progressPulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.8;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* 进度条变体 - 成功 */
+.progress-bar.success {
+  background: linear-gradient(90deg, var(--color-success) 0%, var(--color-success-dark) 100%);
+  box-shadow: 0 0 10px rgba(80, 200, 120, 0.3);
+}
+
+/* 进度条变体 - 警告 */
+.progress-bar.warning {
+  background: linear-gradient(90deg, var(--color-warning) 0%, var(--color-warning-dark) 100%);
+  box-shadow: 0 0 10px rgba(245, 166, 35, 0.3);
+}
+
+/* 进度条变体 - 错误 */
+.progress-bar.error {
+  background: linear-gradient(90deg, var(--color-error) 0%, var(--color-error-dark) 100%);
+  box-shadow: 0 0 10px rgba(231, 76, 60, 0.3);
+}
+
+/* 进度消息 */
+.progress-message {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-md);
+  background-color: var(--color-background);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.progress-message-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.progress-message-text {
+  flex: 1;
+}
+
+/* 进度步骤指示器 */
+.progress-steps {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: var(--spacing-lg);
+  position: relative;
+}
+
+.progress-steps::before {
+  content: '';
+  position: absolute;
+  top: 16px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background-color: var(--color-border);
+  z-index: 0;
+}
+
+.progress-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  z-index: 1;
+}
+
+.progress-step-circle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background-color: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: 50%;
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  transition: all var(--transition-base);
+  margin-bottom: var(--spacing-xs);
+}
+
+.progress-step.active .progress-step-circle {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: white;
+  box-shadow: 0 0 0 4px rgba(74, 144, 226, 0.2);
+  animation: stepPulse 1.5s ease-in-out infinite;
+}
+
+.progress-step.completed .progress-step-circle {
+  background-color: var(--color-success);
+  border-color: var(--color-success);
+  color: white;
+}
+
+.progress-step-label {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  text-align: center;
+  max-width: 80px;
+}
+
+.progress-step.active .progress-step-label {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.progress-step.completed .progress-step-label {
+  color: var(--color-success);
+}
+
+@keyframes stepPulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+}
+
+/* 加载旋转器 */
+.loading-spinner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-md);
+}
+
+.spinner-circle {
+  width: 40px;
+  height: 40px;
+  border: 4px solid var(--color-border-light);
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+.spinner-circle.sm {
+  width: 24px;
+  height: 24px;
+  border-width: 3px;
+}
+
+.spinner-circle.lg {
+  width: 60px;
+  height: 60px;
+  border-width: 5px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* 多圈旋转器 */
+.spinner-multi {
+  position: relative;
+  width: 60px;
+  height: 60px;
+}
+
+.spinner-multi-ring {
+  position: absolute;
+  border: 3px solid transparent;
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: spin 1.2s linear infinite;
+}
+
+.spinner-multi-ring:nth-child(1) {
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+.spinner-multi-ring:nth-child(2) {
+  top: 8px;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  border-top-color: var(--color-primary-light);
+  animation-duration: 1s;
+  animation-direction: reverse;
+}
+
+.spinner-multi-ring:nth-child(3) {
+  top: 16px;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  border-top-color: var(--color-primary-dark);
+  animation-duration: 0.8s;
+}
+
+/* 点状加载器 */
+.loading-dots {
+  display: inline-flex;
+  gap: var(--spacing-xs);
+}
+
+.loading-dot {
+  width: 8px;
+  height: 8px;
+  background-color: var(--color-primary);
+  border-radius: 50%;
+  animation: dotBounce 1.4s infinite ease-in-out both;
+}
+
+.loading-dot:nth-child(1) {
+  animation-delay: -0.32s;
+}
+
+.loading-dot:nth-child(2) {
+  animation-delay: -0.16s;
+}
+
+@keyframes dotBounce {
+  0%, 80%, 100% {
+    transform: scale(0);
+    opacity: 0.5;
+  }
+  40% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* 进度环形图 */
+.progress-circle {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  margin: 0 auto;
+}
+
+.progress-circle-svg {
+  transform: rotate(-90deg);
+}
+
+.progress-circle-bg {
+  fill: none;
+  stroke: var(--color-border-light);
+  stroke-width: 8;
+}
+
+.progress-circle-bar {
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: 8;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.3s ease-out;
+}
+
+.progress-circle-text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: var(--font-size-2xl);
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+/* 响应式调整 */
+@media (max-width: 768px) {
+  .progress-container {
+    padding: var(--spacing-lg);
+    border-radius: var(--radius-lg);
+  }
+  
+  .progress-steps {
+    margin-bottom: var(--spacing-md);
+  }
+  
+  .progress-step-circle {
+    width: 28px;
+    height: 28px;
+    font-size: 0.625rem;
+  }
+  
+  .progress-step-label {
+    font-size: 0.625rem;
+    max-width: 70px;
+  }
+  
+  .progress-bar-container {
+    height: 12px;
+  }
+  
+  .progress-message {
+    padding: var(--spacing-sm);
+    font-size: var(--font-size-sm);
+  }
+  
+  .progress-circle {
+    width: 100px;
+    height: 100px;
+  }
+  
+  .progress-circle-text {
+    font-size: var(--font-size-xl);
+  }
+  
+  .spinner-circle {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+@media (max-width: 480px) {
+  .progress-container {
+    padding: var(--spacing-md);
+    border-radius: var(--radius-md);
+  }
+  
+  .progress-bar-container {
+    height: 10px;
+  }
+  
+  .progress-percentage {
+    font-size: 0.75rem;
+  }
+  
+  .progress-message {
+    padding: var(--spacing-xs) var(--spacing-sm);
+    font-size: 0.75rem;
+  }
+  
+  .progress-steps {
+    display: none;
+  }
+  
+  .spinner-circle {
+    width: 32px;
+    height: 32px;
+    border-width: 3px;
+  }
+  
+  .loading-dots .loading-dot {
+    width: 6px;
+    height: 6px;
+  }
+}
+
+/* 横屏模式优化 */
+@media (max-width: 768px) and (orientation: landscape) {
+  .progress-container {
+    padding: var(--spacing-md);
+  }
+  
+  .progress-steps {
+    margin-bottom: var(--spacing-sm);
+  }
+  
+  .progress-step-label {
+    display: none;
+  }
+}
+
+/* 滑入动画 */
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 减少动画模式支持 */
+@media (prefers-reduced-motion: reduce) {
+  .progress-bar,
+  .progress-bar::before,
+  .progress-step-circle,
+  .spinner-circle,
+  .loading-dot {
+    animation: none;
+    transition: none;
+  }
+  
+  .progress-container.show {
+    animation: none;
+  }
+}

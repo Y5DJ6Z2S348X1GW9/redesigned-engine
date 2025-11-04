@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <meta name="theme-color" content="#4A90E2">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <title>文件伪装工具</title>
+    
+    <!-- CSS Modules -->
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/upload-area.css">
+    <link rel="stylesheet" href="css/controls.css">
+    <link rel="stylesheet" href="css/progress.css">
+    <link rel="stylesheet" href="css/results.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <link rel="stylesheet" href="css/interactions.css">
+    <link rel="stylesheet" href="css/accessibility.css">
+    <link rel="stylesheet" href="css/batch-processing.css">
+    <link rel="stylesheet" href="css/file-preview.css">
+</head>
+<body>
+    <!-- 跳过导航链接 -->
+    <a href="#main-content" class="skip-to-content">跳转到主内容</a>
+    
+    <!-- 实时通知区域 -->
+    <div role="status" aria-live="polite" aria-atomic="true" class="live-region" id="liveRegion"></div>
+    
+    <!-- 顶部栏 -->
+    <header class="header app-header" role="banner">
+        <div class="container">
+            <div class="header-content">
+                <img src="assets/images/logo.png" alt="文件伪装工具标志" class="logo">
+                <h1 class="title site-title">文件伪装工具</h1>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区域 -->
+    <main class="main-content app-main" id="main-content" role="main">
+        <div class="container">
+            <!-- 上传区域 -->
+            <section class="upload-section" aria-label="文件上传区域">
+                <div class="upload-grid">
+                    <!-- 源文件上传 -->
+                    <div class="upload-area" id="sourceUploadArea" role="button" tabindex="0" aria-label="上传源文件区域，支持压缩文件和视频文件">
+                        <div class="upload-icon" aria-hidden="true">
+                            <img src="assets/images/icon-archive.png" alt="" class="icon-large">
+                        </div>
+                        <h3 class="upload-title">源文件</h3>
+                        <p class="upload-description">拖放压缩文件或视频文件到此处</p>
+                        <p class="upload-hint">或点击选择文件</p>
+                        <input type="file" id="sourceFileInput" class="file-input" accept=".zip,.rar,.7z,.tar,.gz,.bz2,.xz,.mp4,.avi,.mkv,.mov,.flv,.wmv,.webm" multiple aria-label="选择源文件" aria-describedby="sourceFileDescription">
+                        <span id="sourceFileDescription" class="sr-only">支持的格式：ZIP、RAR、7Z、TAR、GZ、BZ2、XZ、MP4、AVI、MKV、MOV、FLV、WMV、WEBM</span>
+                        <div class="file-info" id="sourceFileInfo" style="display: none;">
+                            <p class="file-name" id="sourceFileName"></p>
+                            <p class="file-size" id="sourceFileSize"></p>
+                        </div>
+                    </div>
+
+                    <!-- 伪装图像上传 -->
+                    <div class="upload-area" id="coverUploadArea" role="button" tabindex="0" aria-label="上传伪装图像区域，支持PNG和JPEG格式">
+                        <div class="upload-icon" aria-hidden="true">
+                            <img src="assets/images/icon-image.png" alt="" class="icon-large">
+                        </div>
+                        <h3 class="upload-title">伪装图像</h3>
+                        <p class="upload-description">拖放图像文件到此处</p>
+                        <p class="upload-hint">或点击选择文件</p>
+                        <input type="file" id="coverFileInput" class="file-input" accept="image/png,image/jpeg,image/jpg" aria-label="选择伪装图像" aria-describedby="coverFileDescription">
+                        <span id="coverFileDescription" class="sr-only">支持的格式：PNG、JPEG、JPG</span>
+                        <div class="file-info" id="coverFileInfo" style="display: none;">
+                            <p class="file-name" id="coverFileName"></p>
+                            <p class="file-size" id="coverFileSize"></p>
+                        </div>
+                    </div>
+
+                    <!-- 文件信息显示 -->
+                    <div class="info-panel" role="region" aria-label="文件信息面板">
+                        <h3 class="info-title">文件信息</h3>
+                        <div class="info-content" id="infoContent" aria-live="polite">
+                            <p class="info-placeholder">请上传源文件和伪装图像</p>
+                            <div class="info-details" id="infoDetails" style="display: none;">
+                                <div class="info-item">
+                                    <span class="info-label">源文件:</span>
+                                    <span class="info-value" id="infoSourceName">-</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">文件大小:</span>
+                                    <span class="info-value" id="infoSourceSize">-</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">伪装图像:</span>
+                                    <span class="info-value" id="infoCoverName">-</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">图像大小:</span>
+                                    <span class="info-value" id="infoCoverSize">-</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">预计大小:</span>
+                                    <span class="info-value" id="infoEstimatedSize">-</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 控制区域 -->
+            <section class="controls-section" role="region" aria-label="操作控制区域">
+                <div class="controls-group">
+                    <button id="disguiseBtn" class="btn btn-primary" disabled aria-disabled="true" aria-describedby="disguiseBtnDescription">
+                        <span class="btn-text">开始伪装</span>
+                    </button>
+                    <span id="disguiseBtnDescription" class="sr-only">开始文件伪装处理，需要先上传源文件和伪装图像</span>
+                    
+                    <button id="resetBtn" class="btn btn-secondary" aria-label="重置所有输入和选项">
+                        <span class="btn-text">重置</span>
+                    </button>
+                    
+                    <button id="advancedOptionsBtn" class="btn btn-secondary" aria-label="显示或隐藏高级选项" aria-expanded="false" aria-controls="advancedOptionsSection">
+                        <span class="btn-text">高级选项</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- 批量处理面板 -->
+            <section class="batch-processing-section" id="batchProcessingSection" style="display: none;">
+                <div class="batch-processing-card">
+                    <h3 class="batch-title">批量处理队列</h3>
+                    
+                    <div class="batch-queue" id="batchQueue">
+                        <p class="batch-empty">队列为空，请选择多个文件</p>
+                    </div>
+                    
+                    <div class="batch-stats" id="batchStats" style="display: none;">
+                        <div class="stat-item">
+                            <span class="stat-label">总文件数:</span>
+                            <span class="stat-value" id="statTotal">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">已完成:</span>
+                            <span class="stat-value" id="statCompleted">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">失败:</span>
+                            <span class="stat-value" id="statFailed">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">进度:</span>
+                            <span class="stat-value" id="statProgress">0%</span>
+                        </div>
+                    </div>
+                    
+                    <div class="batch-actions">
+                        <button id="startBatchBtn" class="btn btn-primary" disabled>
+                            <span class="btn-text">开始批量处理</span>
+                        </button>
+                        <button id="downloadAllBtn" class="btn btn-secondary" style="display: none;">
+                            <span class="btn-text">下载全部</span>
+                        </button>
+                        <button id="clearBatchBtn" class="btn btn-secondary">
+                            <span class="btn-text">清空队列</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 高级选项面板 -->
+            <section class="advanced-options-section" id="advancedOptionsSection" style="display: none;">
+                <div class="advanced-options-card">
+                    <h3 class="advanced-options-title">高级选项</h3>
+                    
+                    <div class="option-group">
+                        <label class="option-label">
+                            <input type="checkbox" id="manualMethodSelect" class="option-checkbox">
+                            <span class="option-text">手动选择伪装方法</span>
+                        </label>
+                        <div class="option-details" id="methodSelectDetails" style="display: none;">
+                            <select id="methodSelect" class="option-select">
+                                <option value="auto">自动选择（推荐）</option>
+                                <option value="simpleConcat">简单拼接法</option>
+                                <option value="offsetInjection">偏移量注入法</option>
+                                <option value="multiSegmentInterleave">多段交织法</option>
+                                <option value="zipCommentMethod">ZIP注释法</option>
+                            </select>
+                            <p class="option-hint" id="methodHint">根据文件类型自动选择最佳方法</p>
+                        </div>
+                    </div>
+
+                    <div class="option-group">
+                        <label class="option-label">
+                            <input type="checkbox" id="customFilename" class="option-checkbox">
+                            <span class="option-text">自定义输出文件名</span>
+                        </label>
+                        <div class="option-details" id="filenameDetails" style="display: none;">
+                            <input type="text" id="filenameInput" class="option-input" placeholder="输入文件名（不含扩展名）">
+                            <p class="option-hint">留空则使用默认文件名</p>
+                        </div>
+                    </div>
+
+                    <div class="option-group">
+                        <label class="option-label">
+                            <input type="checkbox" id="preserveMetadata" class="option-checkbox">
+                            <span class="option-text">保留文件元数据</span>
+                        </label>
+                        <p class="option-description">在伪装文件中保留原始文件的创建时间、修改时间等元数据信息</p>
+                    </div>
+
+                    <div class="option-actions">
+                        <button id="applyOptionsBtn" class="btn btn-primary btn-small">
+                            <span class="btn-text">应用</span>
+                        </button>
+                        <button id="resetOptionsBtn" class="btn btn-secondary btn-small">
+                            <span class="btn-text">重置选项</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 进度区域 -->
+            <section class="progress-section" id="progressSection" style="display: none;" role="region" aria-label="处理进度">
+                <div class="progress-container">
+                    <div class="progress-bar-wrapper">
+                        <div class="progress-bar" id="progressBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="文件处理进度">
+                            <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                        </div>
+                        <span class="progress-percentage" id="progressPercentage" aria-hidden="true">0%</span>
+                    </div>
+                    <p class="progress-message" id="progressMessage" role="status" aria-live="polite">准备中...</p>
+                </div>
+            </section>
+
+            <!-- 结果区域 -->
+            <section class="results-section" id="resultsSection" style="display: none;" role="region" aria-label="处理结果">
+                <div class="result-card" role="alert" aria-live="assertive">
+                    <div class="result-icon" id="resultIcon" aria-hidden="true">
+                        <svg class="icon-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path d="M20 6L9 17l-5-5"/>
+                        </svg>
+                    </div>
+                    <h3 class="result-title" id="resultTitle">伪装成功！</h3>
+                    <p class="result-message" id="resultMessage">文件已成功伪装</p>
+                    <div class="result-details" id="resultDetails">
+                        <div class="result-item">
+                            <span class="result-label">使用方法:</span>
+                            <span class="result-value" id="resultMethod">-</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">原始大小:</span>
+                            <span class="result-value" id="resultOriginalSize">-</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">伪装后大小:</span>
+                            <span class="result-value" id="resultDisguisedSize">-</span>
+                        </div>
+                    </div>
+                    <div class="result-actions">
+                        <button id="previewBtn" class="btn btn-secondary" aria-label="预览伪装后的文件">
+                            <span class="btn-text">预览文件</span>
+                        </button>
+                        <button id="downloadBtn" class="btn btn-download" aria-label="下载伪装后的文件">
+                            <img src="assets/images/icon-download.png" alt="" class="btn-icon" aria-hidden="true">
+                            <span class="btn-text">下载伪装文件</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 使用说明区域 -->
+            <section class="instructions-section" role="region" aria-labelledby="instructionsTitle">
+                <div class="instructions-card">
+                    <h2 class="instructions-title" id="instructionsTitle">使用说明</h2>
+                    
+                    <div class="instructions-content">
+                        <div class="instruction-block">
+                            <h3 class="instruction-subtitle">如何使用</h3>
+                            <ol class="instruction-list">
+                                <li>上传需要伪装的源文件（压缩文件或视频文件）</li>
+                                <li>上传用于伪装的图像文件（PNG或JPEG格式）</li>
+                                <li>点击"开始伪装"按钮，等待处理完成</li>
+                                <li>下载生成的伪装文件</li>
+                            </ol>
+                        </div>
+
+                        <div class="instruction-block">
+                            <h3 class="instruction-subtitle">如何还原文件</h3>
+                            <ol class="instruction-list">
+                                <li>找到下载的伪装文件（看起来像一张图片）</li>
+                                <li>将文件扩展名改回原始格式（例如：从 .png 改为 .zip）</li>
+                                <li>使用相应的软件打开文件（解压缩软件或视频播放器）</li>
+                                <li>文件将正常工作，就像从未被伪装过一样</li>
+                            </ol>
+                        </div>
+
+                        <div class="instruction-block">
+                            <h3 class="instruction-subtitle">技术说明</h3>
+                            <p class="instruction-text">
+                                本工具使用多种技术方法将文件数据嵌入到图像文件中，确保：
+                            </p>
+                            <ul class="instruction-list">
+                                <li><strong>图像可显示：</strong>伪装后的文件可以作为正常图像打开和查看</li>
+                                <li><strong>数据完整：</strong>源文件数据完整保存，不会损坏或丢失</li>
+                                <li><strong>可逆操作：</strong>只需更改扩展名即可还原原始文件</li>
+                                <li><strong>自动回退：</strong>系统会自动选择最佳方法，失败时尝试备用方案</li>
+                            </ul>
+                        </div>
+
+                        <div class="instruction-block">
+                            <h3 class="instruction-subtitle">注意事项</h3>
+                            <ul class="instruction-list">
+                                <li>所有处理都在浏览器本地完成，文件不会上传到服务器</li>
+                                <li>伪装后的文件大小会略大于原始文件和图像的总和</li>
+                                <li>建议使用PNG格式的伪装图像以获得最佳兼容性</li>
+                                <li>处理大文件时可能需要较长时间，请耐心等待</li>
+                                <li>请妥善保管伪装文件，记住原始文件的扩展名</li>
+                            </ul>
+                        </div>
+
+                        <div class="instruction-block">
+                            <h3 class="instruction-subtitle">支持的文件格式</h3>
+                            <div class="format-grid">
+                                <div class="format-category">
+                                    <h4 class="format-title">压缩文件</h4>
+                                    <p class="format-list">ZIP, RAR, 7Z, TAR, GZ, BZ2, XZ</p>
+                                </div>
+                                <div class="format-category">
+                                    <h4 class="format-title">视频文件</h4>
+                                    <p class="format-list">MP4, AVI, MKV, MOV, FLV, WMV, WEBM</p>
+                                </div>
+                                <div class="format-category">
+                                    <h4 class="format-title">伪装图像</h4>
+                                    <p class="format-list">PNG, JPEG, JPG</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="footer app-footer" role="contentinfo">
+        <div class="container">
+            <p class="footer-text">文件伪装工具 - 所有处理均在本地完成，保护您的隐私</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Modules -->
+    <script type="module" src="js/utils.js"></script>
+    <script type="module" src="js/byteOperations.js"></script>
+    <script type="module" src="js/fileReader.js"></script>
+    <script type="module" src="js/fileValidator.js"></script>
+    <script type="module" src="js/disguiseMethods.js"></script>
+    <script type="module" src="js/disguiseEngine.js"></script>
+    <script type="module" src="js/progressTracker.js"></script>
+    <script type="module" src="js/downloadManager.js"></script>
+    <script type="module" src="js/keyboardNavigation.js"></script>
+    <script type="module" src="js/advancedOptions.js"></script>
+    <script type="module" src="js/batchProcessor.js"></script>
+    <script type="module" src="js/batchUIController.js"></script>
+    <script type="module" src="js/filePreview.js"></script>
+    <script type="module" src="js/historyManager.js"></script>
+    <script type="module" src="js/performanceMonitor.js"></script>
+    <script type="module" src="js/uiController.js"></script>
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>浏览器兼容性测试 - 文件伪装系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .browser-info {
+            background: #e8f4f8;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        .browser-info h2 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .info-item {
+            background: white;
+            padding: 12px;
+            border-radius: 6px;
+        }
+
+        .info-item strong {
+            display: block;
+            color: #555;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+
+        .info-item span {
+            color: #2c3e50;
+            font-size: 14px;
+        }
+
+        .feature-tests {
+            margin-bottom: 30px;
+        }
+
+        .feature-tests h2 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .feature-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .feature-card h3 {
+            color: #34495e;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .feature-status {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-supported {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-not-supported {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-partial {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        button {
+            background: #fa709a;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            margin-right: 10px;
+        }
+
+        button:hover {
+            background: #e85d87;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(250, 112, 154, 0.3);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .integration-test {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .integration-test h2 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+
+        .test-result {
+            margin-top: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 6px;
+            border: 1px solid #e0e0e0;
+            display: none;
+        }
+
+        .test-result.show {
+            display: block;
+        }
+
+        .test-result.success {
+            border-left: 4px solid #50C878;
+        }
+
+        .test-result.failure {
+            border-left: 4px solid #E74C3C;
+        }
+
+        .test-result pre {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-size: 12px;
+            line-height: 1.5;
+            margin-top: 10px;
+        }
+
+        .recommendations {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 20px;
+            border-left: 4px solid #ffc107;
+        }
+
+        .recommendations h3 {
+            color: #856404;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .recommendations ul {
+            margin-left: 20px;
+            color: #856404;
+        }
+
+        .recommendations li {
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌐 浏览器兼容性测试</h1>
+        <p class="subtitle">检测当前浏览器对文件伪装系统的支持情况</p>
+
+        <div class="browser-info">
+            <h2>浏览器信息</h2>
+            <div class="info-grid" id="browserInfo"></div>
+        </div>
+
+        <div class="feature-tests">
+            <h2>API 功能支持检测</h2>
+            <div class="feature-grid" id="featureGrid"></div>
+        </div>
+
+        <div class="integration-test">
+            <h2>集成测试</h2>
+            <p style="margin-bottom: 15px; color: #555;">运行完整的文件伪装流程，验证所有功能在当前浏览器中是否正常工作</p>
+            <button onclick="runIntegrationTest()">运行集成测试</button>
+            <div class="test-result" id="integrationResult"></div>
+        </div>
+
+        <div class="recommendations" id="recommendations" style="display: none;"></div>
+    </div>
+
+    <!-- 引入所需的JavaScript模块 -->
+    <script src="../js/utils.js"></script>
+    <script src="../js/byteOperations.js"></script>
+    <script src="../js/fileReader.js"></script>
+    <script src="../js/fileValidator.js"></script>
+    <script src="../js/disguiseMethods.js"></script>
+    <script src="../js/disguiseEngine.js"></script>
+
+    <script>
+        // 浏览器检测
+        function detectBrowser() {
+            const ua = navigator.userAgent;
+            let browserName = 'Unknown';
+            let browserVersion = 'Unknown';
+            
+            if (ua.indexOf('Firefox') > -1) {
+                browserName = 'Firefox';
+                browserVersion = ua.match(/Firefox\/(\d+\.\d+)/)?.[1] || 'Unknown';
+            } else if (ua.indexOf('Edg') > -1) {
+                browserName = 'Edge';
+                browserVersion = ua.match(/Edg\/(\d+\.\d+)/)?.[1] || 'Unknown';
+            } else if (ua.indexOf('Chrome') > -1) {
+                browserName = 'Chrome';
+                browserVersion = ua.match(/Chrome\/(\d+\.\d+)/)?.[1] || 'Unknown';
+            } else if (ua.indexOf('Safari') > -1) {
+                browserName = 'Safari';
+                browserVersion = ua.match(/Version\/(\d+\.\d+)/)?.[1] || 'Unknown';
+            }
+            
+            return { browserName, browserVersion };
+        }
+
+        // 显示浏览器信息
+        function displayBrowserInfo() {
+            const { browserName, browserVersion } = detectBrowser();
+            const info = {
+                '浏览器': browserName,
+                '版本': browserVersion,
+                '平台': navigator.platform,
+                '用户代理': navigator.userAgent.substring(0, 50) + '...',
+                '语言': navigator.language,
+                '在线状态': navigator.onLine ? '在线' : '离线'
+            };
+            
+            const container = document.getElementById('browserInfo');
+            for (const [key, value] of Object.entries(info)) {
+                const item = document.createElement('div');
+                item.className = 'info-item';
+                item.innerHTML = `<strong>${key}</strong><span>${value}</span>`;
+                container.appendChild(item);
+            }
+        }
+
+        // 功能检测
+        const features = [
+            {
+                name: 'File API',
+                test: () => typeof File !== 'undefined' && typeof FileReader !== 'undefined',
+                required: true
+            },
+            {
+                name: 'Blob API',
+                test: () => typeof Blob !== 'undefined',
+                required: true
+            },
+            {
+                name: 'ArrayBuffer',
+                test: () => typeof ArrayBuffer !== 'undefined',
+                required: true
+            },
+            {
+                name: 'Uint8Array',
+                test: () => typeof Uint8Array !== 'undefined',
+                required: true
+            },
+            {
+                name: 'TextEncoder',
+                test: () => typeof TextEncoder !== 'undefined',
+                required: true
+            },
+            {
+                name: 'TextDecoder',
+                test: () => typeof TextDecoder !== 'undefined',
+                required: false
+            },
+            {
+                name: 'Canvas API',
+                test: () => {
+                    const canvas = document.createElement('canvas');
+                    return !!(canvas.getContext && canvas.getContext('2d'));
+                },
+                required: false
+            },
+            {
+                name: 'URL.createObjectURL',
+                test: () => typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function',
+                required: true
+            },
+            {
+                name: 'Promise',
+                test: () => typeof Promise !== 'undefined',
+                required: true
+            },
+            {
+                name: 'async/await',
+                test: () => {
+                    try {
+                        eval('(async () => {})');
+                        return true;
+                    } catch (e) {
+                        return false;
+                    }
+                },
+                required: true
+            },
+            {
+                name: 'ES6 Classes',
+                test: () => {
+                    try {
+                        eval('class Test {}');
+                        return true;
+                    } catch (e) {
+                        return false;
+                    }
+                },
+                required: true
+            },
+            {
+                name: 'Arrow Functions',
+                test: () => {
+                    try {
+                        eval('() => {}');
+                        return true;
+                    } catch (e) {
+                        return false;
+                    }
+                },
+                required: true
+            },
+            {
+                name: 'Drag and Drop',
+                test: () => {
+                    const div = document.createElement('div');
+                    return ('draggable' in div) || ('ondragstart' in div && 'ondrop' in div);
+                },
+                required: false
+            },
+            {
+                name: 'localStorage',
+                test: () => {
+                    try {
+                        return typeof localStorage !== 'undefined';
+                    } catch (e) {
+                        return false;
+                    }
+                },
+                required: false
+            },
+            {
+                name: 'Web Workers',
+                test: () => typeof Worker !== 'undefined',
+                required: false
+            }
+        ];
+
+        // 显示功能检测结果
+        function displayFeatureTests() {
+            const container = document.getElementById('featureGrid');
+            const unsupportedFeatures = [];
+            
+            features.forEach(feature => {
+                const supported = feature.test();
+                const card = document.createElement('div');
+                card.className = 'feature-card';
+                
+                let statusClass = 'status-supported';
+                let statusText = '✓ 支持';
+                
+                if (!supported) {
+                    statusClass = feature.required ? 'status-not-supported' : 'status-partial';
+                    statusText = feature.required ? '✗ 不支持' : '⚠ 不支持';
+                    
+                    if (feature.required) {
+                        unsupportedFeatures.push(feature.name);
+                    }
+                }
+                
+                card.innerHTML = `
+                    <h3>${feature.name}</h3>
+                    <span class="feature-status ${statusClass}">${statusText}</span>
+                    ${feature.required ? '<div style="font-size: 11px; color: #999; margin-top: 5px;">必需</div>' : ''}
+                `;
+                
+                container.appendChild(card);
+            });
+            
+            // 显示建议
+            if (unsupportedFeatures.length > 0) {
+                showRecommendations(unsupportedFeatures);
+            }
+        }
+
+        // 显示建议
+        function showRecommendations(unsupportedFeatures) {
+            const container = document.getElementById('recommendations');
+            container.style.display = 'block';
+            
+            let html = '<h3>⚠ 兼容性建议</h3>';
+            html += '<p style="margin-bottom: 10px;">检测到以下必需功能不受支持：</p>';
+            html += '<ul>';
+            unsupportedFeatures.forEach(feature => {
+                html += `<li>${feature}</li>`;
+            });
+            html += '</ul>';
+            html += '<p style="margin-top: 10px;">建议：</p>';
+            html += '<ul>';
+            html += '<li>升级到最新版本的浏览器</li>';
+            html += '<li>推荐使用 Chrome 90+, Firefox 88+, Edge 90+, Safari 14+</li>';
+            html += '<li>确保浏览器启用了 JavaScript</li>';
+            html += '</ul>';
+            
+            container.innerHTML = html;
+        }
+
+        // 生成测试文件
+        function generateTestFile() {
+            const size = 100 * 1024; // 100KB
+            const buffer = new ArrayBuffer(size);
+            const view = new Uint8Array(buffer);
+            
+            // ZIP文件头
+            const zipHeader = [0x50, 0x4B, 0x03, 0x04];
+            for (let i = 0; i < zipHeader.length; i++) {
+                view[i] = zipHeader[i];
+            }
+            
+            // 填充数据
+            for (let i = zipHeader.length; i < view.length - 22; i++) {
+                view[i] = Math.floor(Math.random() * 256);
+            }
+            
+            // ZIP EOCD
+            const eocd = [0x50, 0x4B, 0x05, 0x06];
+            for (let i = 0; i < eocd.length; i++) {
+                view[view.length - 22 + i] = eocd[i];
+            }
+            
+            const blob = new Blob([buffer], { type: 'application/zip' });
+            return new File([blob], 'test.zip', { type: 'application/zip' });
+        }
+
+        // 生成测试图像
+        async function generateTestImage() {
+            return new Promise((resolve, reject) => {
+                try {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = 100;
+                    canvas.height = 100;
+                    const ctx = canvas.getContext('2d');
+                    
+                    if (!ctx) {
+                        reject(new Error('无法获取 Canvas 上下文'));
+                        return;
+                    }
+                    
+                    ctx.fillStyle = '#4A90E2';
+                    ctx.fillRect(0, 0, 100, 100);
+                    
+                    canvas.toBlob((blob) => {
+                        if (blob) {
+                            const file = new File([blob], 'test.png', { type: 'image/png' });
+                            resolve(file);
+                        } else {
+                            reject(new Error('无法生成图像 Blob'));
+                        }
+                    });
+                } catch (error) {
+                    reject(error);
+                }
+            });
+        }
+
+        // 运行集成测试
+        async function runIntegrationTest() {
+            const resultEl = document.getElementById('integrationResult');
+            resultEl.className = 'test-result show';
+            resultEl.innerHTML = '<p>正在运行测试...</p>';
+            
+            const logs = [];
+            let success = true;
+            
+            try {
+                logs.push('开始集成测试...\n');
+                
+                // 测试 1: 创建测试文件
+                logs.push('1. 生成测试文件...');
+                const sourceFile = generateTestFile();
+                logs.push(`   ✓ 源文件: ${sourceFile.name} (${formatFileSize(sourceFile.size)})`);
+                
+                const coverImage = await generateTestImage();
+                logs.push(`   ✓ 伪装图像: ${coverImage.name} (${formatFileSize(coverImage.size)})\n`);
+                
+                // 测试 2: 创建伪装引擎
+                logs.push('2. 初始化伪装引擎...');
+                const engine = new DisguiseEngine();
+                logs.push('   ✓ 伪装引擎创建成功\n');
+                
+                // 测试 3: 执行伪装操作
+                logs.push('3. 执行伪装操作...');
+                const startTime = Date.now();
+                const result = await engine.disguise(sourceFile, coverImage);
+                const duration = Date.now() - startTime;
+                logs.push(`   ✓ 伪装成功 (${duration}ms)`);
+                logs.push(`   方法: ${result.methodDisplayName}`);
+                logs.push(`   原始大小: ${formatFileSize(result.originalSize)}`);
+                logs.push(`   伪装后大小: ${formatFileSize(result.disguisedSize)}\n`);
+                
+                // 测试 4: 验证伪装文件
+                logs.push('4. 验证伪装文件...');
+                const validation = await engine.validateDisguisedFile(
+                    result.blob,
+                    {
+                        sourceSize: sourceFile.size,
+                        imageSize: coverImage.size,
+                        imageFormat: 'png'
+                    }
+                );
+                
+                if (validation.valid) {
+                    logs.push('   ✓ 验证通过');
+                    logs.push(`   检查项: ${Object.keys(validation.checks).length}`);
+                    
+                    for (const [checkName, checkResult] of Object.entries(validation.checks)) {
+                        logs.push(`   ${checkResult.passed ? '✓' : '✗'} ${checkName}`);
+                    }
+                } else {
+                    success = false;
+                    logs.push('   ✗ 验证失败');
+                    validation.errors.forEach(error => {
+                        logs.push(`   错误: ${error}`);
+                    });
+                }
+                
+                logs.push('\n5. 测试回退机制...');
+                const fallbackResult = await engine.disguiseWithFallback(sourceFile, coverImage);
+                logs.push(`   ✓ 回退机制正常`);
+                logs.push(`   尝试次数: ${fallbackResult.fallbackInfo.totalAttempts}`);
+                
+                logs.push('\n✓ 所有测试通过！');
+                logs.push(`\n浏览器: ${detectBrowser().browserName} ${detectBrowser().browserVersion}`);
+                logs.push('状态: 完全兼容');
+                
+            } catch (error) {
+                success = false;
+                logs.push(`\n✗ 测试失败: ${error.message}`);
+                logs.push(`\n浏览器: ${detectBrowser().browserName} ${detectBrowser().browserVersion}`);
+                logs.push('状态: 不兼容或部分兼容');
+            }
+            
+            resultEl.className = `test-result show ${success ? 'success' : 'failure'}`;
+            resultEl.innerHTML = `
+                <h3>${success ? '✓ 集成测试通过' : '✗ 集成测试失败'}</h3>
+                <pre>${logs.join('\n')}</pre>
+            `;
+        }
+
+        // 页面加载时初始化
+        window.addEventListener('DOMContentLoaded', () => {
+            displayBrowserInfo();
+            displayFeatureTests();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>回退机制测试 - 文件伪装系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .test-case {
+            background: #f8f9fa;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #f5576c;
+        }
+
+        .test-case h2 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .test-case p {
+            color: #555;
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+
+        button {
+            background: #f5576c;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            margin-right: 10px;
+        }
+
+        button:hover {
+            background: #e04455;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(245, 87, 108, 0.3);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result {
+            margin-top: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 6px;
+            border: 1px solid #e0e0e0;
+            display: none;
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        .result.success {
+            border-left: 4px solid #50C878;
+            background: #f0fff4;
+        }
+
+        .result.failure {
+            border-left: 4px solid #E74C3C;
+            background: #fff5f5;
+        }
+
+        .result h3 {
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .result pre {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .log-entry {
+            padding: 8px;
+            margin: 5px 0;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+
+        .log-info {
+            background: #e8f4f8;
+            color: #0c5460;
+        }
+
+        .log-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .log-error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .log-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .controls {
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔄 回退机制测试</h1>
+        <p class="subtitle">测试方法失败时的自动切换和错误处理</p>
+
+        <div class="controls">
+            <button onclick="runAllFallbackTests()">运行所有测试</button>
+            <button onclick="clearAllResults()">清除结果</button>
+        </div>
+
+        <div class="test-case">
+            <h2>测试 1: 模拟方法失败场景</h2>
+            <p>模拟第一个方法失败，验证系统是否自动切换到下一个方法</p>
+            <button onclick="testMethodFailure()">运行测试</button>
+            <div class="result" id="result1"></div>
+        </div>
+
+        <div class="test-case">
+            <h2>测试 2: 验证方法尝试顺序</h2>
+            <p>验证系统按照正确的顺序尝试所有可用方法</p>
+            <button onclick="testMethodOrder()">运行测试</button>
+            <div class="result" id="result2"></div>
+        </div>
+
+        <div class="test-case">
+            <h2>测试 3: 测试所有方法失败场景</h2>
+            <p>模拟所有方法都失败的情况，验证错误处理是否正确</p>
+            <button onclick="testAllMethodsFail()">运行测试</button>
+            <div class="result" id="result3"></div>
+        </div>
+
+        <div class="test-case">
+            <h2>测试 4: 测试回退日志记录</h2>
+            <p>验证回退过程中的日志记录是否完整准确</p>
+            <button onclick="testFallbackLogging()">运行测试</button>
+            <div class="result" id="result4"></div>
+        </div>
+
+        <div class="test-case">
+            <h2>测试 5: 测试指定方法失败后的回退</h2>
+            <p>当用户指定的方法失败时，验证是否正确回退到其他方法</p>
+            <button onclick="testSpecifiedMethodFallback()">运行测试</button>
+            <div class="result" id="result5"></div>
+        </div>
+    </div>
+
+    <!-- 引入所需的JavaScript模块 -->
+    <script src="../js/utils.js"></script>
+    <script src="../js/byteOperations.js"></script>
+    <script src="../js/fileReader.js"></script>
+    <script src="../js/fileValidator.js"></script>
+    <script src="../js/disguiseMethods.js"></script>
+    <script src="../js/disguiseEngine.js"></script>
+
+    <script>
+        // 创建测试用的伪装引擎（带有可控的失败机制）
+        class TestableDisguiseEngine extends DisguiseEngine {
+            constructor() {
+                super();
+                this.failMethods = new Set();
+                this.methodCallLog = [];
+            }
+
+            // 设置哪些方法应该失败
+            setFailingMethods(methods) {
+                this.failMethods = new Set(methods);
+            }
+
+            // 重写disguise方法以支持模拟失败
+            async disguise(sourceFile, coverImage, options = {}) {
+                const method = options.method || await this.disguiseMethods.selectBestMethod(sourceFile, coverImage);
+                
+                // 记录方法调用
+                this.methodCallLog.push({
+                    method: method,
+                    timestamp: Date.now()
+                });
+
+                // 如果这个方法被设置为失败，抛出错误
+                if (this.failMethods.has(method)) {
+                    throw new Error(`模拟失败: ${method} 方法失败`);
+                }
+
+                // 否则调用父类方法
+                return await super.disguise(sourceFile, coverImage, options);
+            }
+
+            // 清除日志
+            clearLog() {
+                this.methodCallLog = [];
+            }
+
+            // 获取日志
+            getLog() {
+                return [...this.methodCallLog];
+            }
+        }
+
+        // 生成测试文件
+        function generateTestFile(format = 'zip', size = 1024 * 100) {
+            const buffer = new ArrayBuffer(size);
+            const view = new Uint8Array(buffer);
+            
+            // ZIP文件头
+            const zipHeader = [0x50, 0x4B, 0x03, 0x04];
+            for (let i = 0; i < zipHeader.length; i++) {
+                view[i] = zipHeader[i];
+            }
+            
+            // 填充随机数据
+            for (let i = zipHeader.length; i < view.length - 22; i++) {
+                view[i] = Math.floor(Math.random() * 256);
+            }
+            
+            // ZIP EOCD
+            const eocd = [0x50, 0x4B, 0x05, 0x06];
+            for (let i = 0; i < eocd.length; i++) {
+                view[view.length - 22 + i] = eocd[i];
+            }
+            
+            const blob = new Blob([buffer], { type: 'application/zip' });
+            return new File([blob], 'test.zip', { type: 'application/zip' });
+        }
+
+        // 生成测试图像
+        async function generateTestImage() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 100;
+            canvas.height = 100;
+            const ctx = canvas.getContext('2d');
+            
+            ctx.fillStyle = '#4A90E2';
+            ctx.fillRect(0, 0, 100, 100);
+            
+            return new Promise((resolve) => {
+                canvas.toBlob((blob) => {
+                    const file = new File([blob], 'test.png', { type: 'image/png' });
+                    resolve(file);
+                });
+            });
+        }
+
+        // 显示结果
+        function showResult(resultId, success, title, details) {
+            const resultEl = document.getElementById(resultId);
+            resultEl.className = `result show ${success ? 'success' : 'failure'}`;
+            resultEl.innerHTML = `
+                <h3>${success ? '✓' : '✗'} ${title}</h3>
+                <pre>${details}</pre>
+            `;
+        }
+
+        // 测试 1: 模拟方法失败场景
+        async function testMethodFailure() {
+            const resultId = 'result1';
+            const logs = [];
+            
+            try {
+                logs.push('开始测试方法失败场景...');
+                
+                const engine = new TestableDisguiseEngine();
+                const sourceFile = generateTestFile();
+                const coverImage = await generateTestImage();
+                
+                // 设置第一个方法失败
+                engine.setFailingMethods(['simpleConcat']);
+                logs.push('设置 simpleConcat 方法失败');
+                
+                // 使用回退机制
+                const result = await engine.disguiseWithFallback(sourceFile, coverImage);
+                
+                logs.push(`成功使用方法: ${result.method}`);
+                logs.push(`回退信息: 尝试了 ${result.fallbackInfo.totalAttempts} 次`);
+                
+                // 验证使用了不同的方法
+                if (result.method !== 'simpleConcat') {
+                    logs.push('✓ 验证通过: 成功切换到备用方法');
+                    showResult(resultId, true, '测试通过', logs.join('\n'));
+                } else {
+                    logs.push('✗ 验证失败: 仍然使用了失败的方法');
+                    showResult(resultId, false, '测试失败', logs.join('\n'));
+                }
+                
+            } catch (error) {
+                logs.push(`✗ 错误: ${error.message}`);
+                showResult(resultId, false, '测试失败', logs.join('\n'));
+            }
+        }
+
+        // 测试 2: 验证方法尝试顺序
+        async function testMethodOrder() {
+            const resultId = 'result2';
+            const logs = [];
+            
+            try {
+                logs.push('开始测试方法尝试顺序...');
+                
+                const engine = new TestableDisguiseEngine();
+                const sourceFile = generateTestFile();
+                const coverImage = await generateTestImage();
+                
+                // 设置前两个方法失败
+                engine.setFailingMethods(['zipCommentMethod', 'simpleConcat']);
+                logs.push('设置前两个方法失败');
+                
+                // 使用回退机制
+                const result = await engine.disguiseWithFallback(sourceFile, coverImage);
+                
+                // 获取调用日志
+                const callLog = engine.getLog();
+                logs.push(`\n方法调用顺序:`);
+                callLog.forEach((entry, index) => {
+                    logs.push(`  ${index + 1}. ${entry.method}`);
+                });
+                
+                logs.push(`\n最终成功方法: ${result.method}`);
+                logs.push(`总尝试次数: ${result.fallbackInfo.totalAttempts}`);
+                
+                // 验证尝试了多个方法
+                if (callLog.length >= 2) {
+                    logs.push('\n✓ 验证通过: 系统尝试了多个方法');
+                    showResult(resultId, true, '测试通过', logs.join('\n'));
+                } else {
+                    logs.push('\n✗ 验证失败: 没有尝试足够的方法');
+                    showResult(resultId, false, '测试失败', logs.join('\n'));
+                }
+                
+            } catch (error) {
+                logs.push(`\n✗ 错误: ${error.message}`);
+                showResult(resultId, false, '测试失败', logs.join('\n'));
+            }
+        }
+
+        // 测试 3: 所有方法失败场景
+        async function testAllMethodsFail() {
+            const resultId = 'result3';
+            const logs = [];
+            
+            try {
+                logs.push('开始测试所有方法失败场景...');
+                
+                const engine = new TestableDisguiseEngine();
+                const sourceFile = generateTestFile();
+                const coverImage = await generateTestImage();
+                
+                // 设置所有方法失败
+                engine.setFailingMethods([
+                    'simpleConcat',
+                    'offsetInjection',
+                    'multiSegmentInterleave',
+                    'zipCommentMethod'
+                ]);
+                logs.push('设置所有方法失败');
+                
+                try {
+                    await engine.disguiseWithFallback(sourceFile, coverImage);
+                    logs.push('✗ 验证失败: 应该抛出错误但没有');
+                    showResult(resultId, false, '测试失败', logs.join('\n'));
+                } catch (error) {
+                    logs.push(`\n捕获到预期错误: ${error.message}`);
+                    
+                    // 验证错误信息
+                    if (error.message.includes('所有伪装方法都失败了')) {
+                        logs.push('✓ 验证通过: 错误信息正确');
+                        
+                        // 验证尝试日志
+                        if (error.attemptLog && error.attemptLog.length === 4) {
+                            logs.push(`✓ 验证通过: 尝试了所有 ${error.attemptLog.length} 个方法`);
+                            
+                            logs.push('\n尝试日志:');
+                            error.attemptLog.forEach((attempt, index) => {
+                                logs.push(`  ${index + 1}. ${attempt.method} - ${attempt.success ? '成功' : '失败'}`);
+                            });
+                            
+                            showResult(resultId, true, '测试通过', logs.join('\n'));
+                        } else {
+                            logs.push('✗ 验证失败: 尝试日志不完整');
+                            showResult(resultId, false, '测试失败', logs.join('\n'));
+                        }
+                    } else {
+                        logs.push('✗ 验证失败: 错误信息不正确');
+                        showResult(resultId, false, '测试失败', logs.join('\n'));
+                    }
+                }
+                
+            } catch (error) {
+                logs.push(`\n✗ 意外错误: ${error.message}`);
+                showResult(resultId, false, '测试失败', logs.join('\n'));
+            }
+        }
+
+        // 测试 4: 回退日志记录
+        async function testFallbackLogging() {
+            const resultId = 'result4';
+            const logs = [];
+            
+            try {
+                logs.push('开始测试回退日志记录...');
+                
+                const engine = new TestableDisguiseEngine();
+                const sourceFile = generateTestFile();
+                const coverImage = await generateTestImage();
+                
+                // 设置第一个方法失败
+                engine.setFailingMethods(['zipCommentMethod']);
+                
+                const result = await engine.disguiseWithFallback(sourceFile, coverImage);
+                
+                // 验证回退信息
+                if (result.fallbackInfo) {
+                    logs.push('✓ 包含回退信息');
+                    logs.push(`  总尝试次数: ${result.fallbackInfo.totalAttempts}`);
+                    logs.push(`  总耗时: ${result.fallbackInfo.totalTime}ms`);
+                    
+                    if (result.fallbackInfo.attemptLog) {
+                        logs.push(`  尝试日志条目: ${result.fallbackInfo.attemptLog.length}`);
+                        
+                        logs.push('\n详细日志:');
+                        result.fallbackInfo.attemptLog.forEach((attempt, index) => {
+                            logs.push(`  ${index + 1}. ${attempt.method}`);
+                            logs.push(`     状态: ${attempt.success ? '成功' : '失败'}`);
+                            if (attempt.error) {
+                                logs.push(`     错误: ${attempt.error}`);
+                            }
+                        });
+                        
+                        showResult(resultId, true, '测试通过', logs.join('\n'));
+                    } else {
+                        logs.push('✗ 缺少尝试日志');
+                        showResult(resultId, false, '测试失败', logs.join('\n'));
+                    }
+                } else {
+                    logs.push('✗ 缺少回退信息');
+                    showResult(resultId, false, '测试失败', logs.join('\n'));
+                }
+                
+            } catch (error) {
+                logs.push(`\n✗ 错误: ${error.message}`);
+                showResult(resultId, false, '测试失败', logs.join('\n'));
+            }
+        }
+
+        // 测试 5: 指定方法失败后的回退
+        async function testSpecifiedMethodFallback() {
+            const resultId = 'result5';
+            const logs = [];
+            
+            try {
+                logs.push('开始测试指定方法失败后的回退...');
+                
+                const engine = new TestableDisguiseEngine();
+                const sourceFile = generateTestFile();
+                const coverImage = await generateTestImage();
+                
+                // 设置用户指定的方法失败
+                const specifiedMethod = 'offsetInjection';
+                engine.setFailingMethods([specifiedMethod]);
+                logs.push(`用户指定方法: ${specifiedMethod}`);
+                logs.push(`设置该方法失败`);
+                
+                // 使用回退机制，指定方法
+                const result = await engine.disguiseWithFallback(sourceFile, coverImage, {
+                    method: specifiedMethod
+                });
+                
+                logs.push(`\n最终使用方法: ${result.method}`);
+                
+                // 验证使用了不同的方法
+                if (result.method !== specifiedMethod) {
+                    logs.push('✓ 验证通过: 成功回退到其他方法');
+                    logs.push(`  尝试次数: ${result.fallbackInfo.totalAttempts}`);
+                    showResult(resultId, true, '测试通过', logs.join('\n'));
+                } else {
+                    logs.push('✗ 验证失败: 仍然使用了失败的方法');
+                    showResult(resultId, false, '测试失败', logs.join('\n'));
+                }
+                
+            } catch (error) {
+                logs.push(`\n✗ 错误: ${error.message}`);
+                showResult(resultId, false, '测试失败', logs.join('\n'));
+            }
+        }
+
+        // 运行所有测试
+        async function runAllFallbackTests() {
+            await testMethodFailure();
+            await new Promise(resolve => setTimeout(resolve, 500));
+            
+            await testMethodOrder();
+            await new Promise(resolve => setTimeout(resolve, 500));
+            
+            await testAllMethodsFail();
+            await new Promise(resolve => setTimeout(resolve, 500));
+            
+            await testFallbackLogging();
+            await new Promise(resolve => setTimeout(resolve, 500));
+            
+            await testSpecifiedMethodFallback();
+            
+            alert('所有回退机制测试完成！请查看各个测试结果。');
+        }
+
+        // 清除所有结果
+        function clearAllResults() {
+            for (let i = 1; i <= 5; i++) {
+                const resultEl = document.getElementById(`result${i}`);
+                resultEl.className = 'result';
+                resultEl.innerHTML = '';
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,517 @@
+/* ===================================
+   增强交互反馈样式
+   =================================== */
+
+/* 按钮点击波纹效果 */
+.btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.5);
+  transform: translate(-50%, -50%);
+  transition: width 0.6s, height 0.6s;
+  pointer-events: none;
+}
+
+.btn:active::after {
+  width: 300px;
+  height: 300px;
+  transition: width 0s, height 0s;
+}
+
+/* 按钮悬停发光效果 */
+.btn-primary:hover {
+  animation: buttonGlow 1.5s ease-in-out infinite;
+}
+
+@keyframes buttonGlow {
+  0%, 100% {
+    box-shadow: var(--shadow-lg), 0 0 20px rgba(74, 144, 226, 0.4);
+  }
+  50% {
+    box-shadow: var(--shadow-lg), 0 0 30px rgba(74, 144, 226, 0.6);
+  }
+}
+
+/* 成功按钮悬停效果 */
+.btn-success:hover,
+.btn-download:hover {
+  animation: successGlow 1.5s ease-in-out infinite;
+}
+
+@keyframes successGlow {
+  0%, 100% {
+    box-shadow: var(--shadow-lg), 0 0 20px rgba(80, 200, 120, 0.4);
+  }
+  50% {
+    box-shadow: var(--shadow-lg), 0 0 30px rgba(80, 200, 120, 0.6);
+  }
+}
+
+/* 按钮点击反馈 */
+.btn:active {
+  transform: scale(0.98);
+  transition: transform 0.1s;
+}
+
+/* 上传区域增强拖放反馈 */
+.upload-area {
+  position: relative;
+}
+
+.upload-area::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  right: -2px;
+  bottom: -2px;
+  background: linear-gradient(45deg, 
+    var(--color-primary), 
+    var(--color-primary-light), 
+    var(--color-primary), 
+    var(--color-primary-light)
+  );
+  background-size: 300% 300%;
+  border-radius: var(--radius-xl);
+  opacity: 0;
+  z-index: -1;
+  transition: opacity 0.3s;
+}
+
+.upload-area.drag-over::before {
+  opacity: 1;
+  animation: gradientShift 2s ease infinite;
+}
+
+@keyframes gradientShift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+/* 上传区域悬停脉冲 */
+.upload-area:hover .upload-icon {
+  animation: iconFloat 2s ease-in-out infinite;
+}
+
+@keyframes iconFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+/* 文件信息出现动画 */
+.file-info {
+  animation: slideInFade 0.4s ease-out;
+}
+
+@keyframes slideInFade {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* 卡片悬停效果增强 */
+.card {
+  position: relative;
+}
+
+.card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, 
+    rgba(74, 144, 226, 0.05) 0%, 
+    transparent 50%, 
+    rgba(74, 144, 226, 0.05) 100%
+  );
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+  border-radius: var(--radius-xl);
+}
+
+.card:hover::after {
+  opacity: 1;
+}
+
+/* 进度条脉冲动画 */
+.progress-bar {
+  position: relative;
+  overflow: hidden;
+}
+
+.progress-bar::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  right: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.4) 50%,
+    transparent 100%
+  );
+  animation: progressShimmer 2s infinite;
+}
+
+@keyframes progressShimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* 结果卡片成功动画 */
+.result-card.success {
+  animation: successReveal 0.6s ease-out;
+}
+
+@keyframes successReveal {
+  0% {
+    opacity: 0;
+    transform: scale(0.9) translateY(20px);
+  }
+  50% {
+    transform: scale(1.02) translateY(-5px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* 结果卡片错误动画 */
+.result-card.error {
+  animation: errorShake 0.5s ease-out;
+}
+
+@keyframes errorShake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  10%, 30%, 50%, 70%, 90% {
+    transform: translateX(-8px);
+  }
+  20%, 40%, 60%, 80% {
+    transform: translateX(8px);
+  }
+}
+
+/* 下载按钮悬停动画 */
+.result-download-btn .result-download-icon {
+  transition: transform 0.3s ease;
+}
+
+.result-download-btn:hover .result-download-icon {
+  animation: downloadPulse 0.8s ease-in-out infinite;
+}
+
+@keyframes downloadPulse {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  25% {
+    transform: translateY(-4px);
+  }
+  50% {
+    transform: translateY(0);
+  }
+  75% {
+    transform: translateY(-2px);
+  }
+}
+
+/* 输入框焦点效果 */
+.form-input:focus,
+.form-select:focus,
+.form-textarea:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 4px rgba(74, 144, 226, 0.1), 0 0 12px rgba(74, 144, 226, 0.2);
+  transform: translateY(-1px);
+}
+
+/* 复选框动画 */
+.form-check-input {
+  transition: all 0.2s ease;
+}
+
+.form-check-input:checked {
+  animation: checkboxPop 0.3s ease;
+}
+
+@keyframes checkboxPop {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.2);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* 徽章脉冲效果 */
+.badge {
+  animation: badgePulse 2s ease-in-out infinite;
+}
+
+@keyframes badgePulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+/* 提示框滑入动画 */
+.alert {
+  animation: alertSlideIn 0.4s ease-out;
+}
+
+@keyframes alertSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* 成功图标动画 */
+.icon-success {
+  animation: successIconDraw 0.6s ease-out;
+}
+
+@keyframes successIconDraw {
+  0% {
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+/* 加载旋转器增强 */
+.spinner {
+  animation: spinEnhanced 0.8s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+}
+
+@keyframes spinEnhanced {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+/* 列表项悬停效果 */
+.list-group-item {
+  transition: all 0.2s ease;
+}
+
+.list-group-item:hover {
+  background-color: var(--color-background);
+  transform: translateX(4px);
+  border-left: 3px solid var(--color-primary);
+  padding-left: calc(var(--spacing-lg) - 3px);
+}
+
+/* 链接悬停效果 */
+a {
+  position: relative;
+  transition: color 0.2s ease;
+}
+
+a::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: var(--color-primary);
+  transition: width 0.3s ease;
+}
+
+a:hover::after {
+  width: 100%;
+}
+
+/* 图标旋转悬停 */
+.icon {
+  transition: transform 0.3s ease;
+}
+
+.icon:hover {
+  transform: rotate(15deg) scale(1.1);
+}
+
+/* 工具提示淡入 */
+.tooltip-text {
+  animation: tooltipFadeIn 0.2s ease-out;
+}
+
+@keyframes tooltipFadeIn {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+/* 批量处理项悬停 */
+.batch-queue-item {
+  transition: all 0.2s ease;
+}
+
+.batch-queue-item:hover {
+  background-color: var(--color-background);
+  transform: scale(1.02);
+  box-shadow: var(--shadow-md);
+}
+
+/* 高级选项展开动画 */
+.option-details {
+  animation: optionExpand 0.3s ease-out;
+}
+
+@keyframes optionExpand {
+  from {
+    opacity: 0;
+    max-height: 0;
+    transform: scaleY(0.8);
+  }
+  to {
+    opacity: 1;
+    max-height: 500px;
+    transform: scaleY(1);
+  }
+}
+
+/* 文件预览悬停 */
+.result-preview {
+  transition: all 0.3s ease;
+}
+
+.result-preview:hover {
+  background-color: var(--color-background);
+  box-shadow: var(--shadow-md);
+  transform: scale(1.02);
+}
+
+.result-preview-image {
+  transition: transform 0.3s ease;
+}
+
+.result-preview:hover .result-preview-image {
+  transform: scale(1.1) rotate(2deg);
+}
+
+/* 统计数字计数动画 */
+.result-stat-value {
+  animation: countUp 0.6s ease-out;
+}
+
+@keyframes countUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 页面加载淡入 */
+body {
+  animation: pageLoad 0.5s ease-out;
+}
+
+@keyframes pageLoad {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* 减少动画模式支持 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  
+  .btn::after,
+  .upload-area::before,
+  .card::after,
+  .progress-bar::after,
+  a::after {
+    display: none;
+  }
+}
+
+/* 触摸设备优化 */
+@media (hover: none) and (pointer: coarse) {
+  .btn:hover,
+  .card:hover,
+  .upload-area:hover,
+  .list-group-item:hover {
+    transform: none;
+  }
+  
+  .btn:active {
+    transform: scale(0.95);
+  }
+}

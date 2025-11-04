@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>性能测试 - 文件伪装系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .test-section {
+            background: #f8f9fa;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #a8edea;
+        }
+
+        .test-section h2 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+
+        .test-section p {
+            color: #555;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        button {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            color: #2c3e50;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            margin-right: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(168, 237, 234, 0.5);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            opacity: 0.6;
+        }
+
+        .result-card {
+            background: white;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 6px;
+            border: 1px solid #e0e0e0;
+            display: none;
+        }
+
+        .result-card.show {
+            display: block;
+        }
+
+        .result-card h3 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .metric {
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .metric-label {
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-bottom: 5px;
+        }
+
+        .metric-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .metric-unit {
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-left: 3px;
+        }
+
+        .chart-container {
+            margin-top: 20px;
+            padding: 15px;
+            background: white;
+            border-radius: 6px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .chart-bar {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .chart-label {
+            width: 150px;
+            font-size: 13px;
+            color: #555;
+        }
+
+        .chart-bar-fill {
+            height: 24px;
+            background: linear-gradient(90deg, #a8edea 0%, #fed6e3 100%);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            padding: 0 10px;
+            color: #2c3e50;
+            font-size: 12px;
+            font-weight: bold;
+            transition: width 0.5s ease;
+        }
+
+        .memory-monitor {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 15px;
+            border-left: 4px solid #ffc107;
+        }
+
+        .memory-monitor h4 {
+            color: #856404;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .memory-bar {
+            width: 100%;
+            height: 30px;
+            background: #f8f9fa;
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .memory-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #50C878, #ffc107, #E74C3C);
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .progress-indicator {
+            margin-top: 15px;
+            padding: 15px;
+            background: #e8f4f8;
+            border-radius: 6px;
+            display: none;
+        }
+
+        .progress-indicator.show {
+            display: block;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #a8edea, #fed6e3);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .warning {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 15px;
+            color: #856404;
+        }
+
+        .warning strong {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        th {
+            background: #f8f9fa;
+            color: #2c3e50;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        td {
+            font-size: 13px;
+            color: #555;
+        }
+
+        .status-good {
+            color: #155724;
+            font-weight: bold;
+        }
+
+        .status-warning {
+            color: #856404;
+            font-weight: bold;
+        }
+
+        .status-bad {
+            color: #721c24;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⚡ 性能测试</h1>
+        <p class="subtitle">测试大文件处理性能、内存使用和进度更新流畅性</p>
+
+        <!-- 大文件处理性能测试 -->
+        <div class="test-section">
+            <h2>1. 大文件处理性能测试</h2>
+            <p>测试不同大小文件的处理速度和性能表现</p>
+            <button onclick="runLargeFileTest()">运行测试</button>
+            <div class="result-card" id="largeFileResult"></div>
+        </div>
+
+        <!-- 内存使用监控 -->
+        <div class="test-section">
+            <h2>2. 内存使用监控</h2>
+            <p>监控文件处理过程中的内存使用情况</p>
+            <button onclick="runMemoryTest()">运行测试</button>
+            <button onclick="stopMemoryMonitor()">停止监控</button>
+            <div class="result-card" id="memoryResult"></div>
+        </div>
+
+        <!-- 进度更新流畅性测试 -->
+        <div class="test-section">
+            <h2>3. 进度更新流畅性测试</h2>
+            <p>测试进度条更新的流畅性和准确性</p>
+            <button onclick="runProgressTest()">运行测试</button>
+            <div class="result-card" id="progressResult"></div>
+        </div>
+
+        <!-- 性能瓶颈分析 -->
+        <div class="test-section">
+            <h2>4. 性能瓶颈分析</h2>
+            <p>分析各个处理步骤的耗时，识别性能瓶颈</p>
+            <button onclick="runBottleneckAnalysis()">运行分析</button>
+            <div class="result-card" id="bottleneckResult"></div>
+        </div>
+
+        <!-- 综合性能测试 -->
+        <div class="test-section">
+            <h2>5. 综合性能测试</h2>
+            <p>运行所有性能测试并生成综合报告</p>
+            <button onclick="runComprehensiveTest()">运行综合测试</button>
+            <div class="result-card" id="comprehensiveResult"></div>
+        </div>
+    </div>
+
+    <!-- 引入所需的JavaScript模块 -->
+    <script src="../js/utils.js"></script>
+    <script src="../js/byteOperations.js"></script>
+    <script src="../js/fileReader.js"></script>
+    <script src="../js/fileValidator.js"></script>
+    <script src="../js/disguiseMethods.js"></script>
+    <script src="../js/disguiseEngine.js"></script>
+
+    <script>
+        let memoryMonitorInterval = null;
+
+        // 生成测试文件
+        function generateTestFile(size, format = 'zip') {
+            const buffer = new ArrayBuffer(size);
+            const view = new Uint8Array(buffer);
+            
+            // 添加文件头
+            const headers = {
+                zip: [0x50, 0x4B, 0x03, 0x04],
+                mp4: [0x00, 0x00, 0x00, 0x20, 0x66, 0x74, 0x79, 0x70]
+            };
+            
+            const header = headers[format] || headers.zip;
+            for (let i = 0; i < header.length; i++) {
+                view[i] = header[i];
+            }
+            
+            // 填充数据
+            for (let i = header.length; i < view.length - 22; i++) {
+                view[i] = Math.floor(Math.random() * 256);
+            }
+            
+            // ZIP结束标记
+            if (format === 'zip') {
+                const eocd = [0x50, 0x4B, 0x05, 0x06];
+                for (let i = 0; i < eocd.length; i++) {
+                    view[view.length - 22 + i] = eocd[i];
+                }
+            }
+            
+            const blob = new Blob([buffer], { type: 'application/octet-stream' });
+            return new File([blob], `test.${format}`, { type: 'application/octet-stream' });
+        }
+
+        // 生成测试图像
+        async function generateTestImage(size = 100) {
+            return new Promise((resolve) => {
+                const canvas = document.createElement('canvas');
+                canvas.width = size;
+                canvas.height = size;
+                const ctx = canvas.getContext('2d');
+                
+                ctx.fillStyle = '#4A90E2';
+                ctx.fillRect(0, 0, size, size);
+                
+                canvas.toBlob((blob) => {
+                    const file = new File([blob], 'test.png', { type: 'image/png' });
+                    resolve(file);
+                });
+            });
+        }
+
+        // 获取内存信息
+        function getMemoryInfo() {
+            if (performance.memory) {
+                return {
+                    used: performance.memory.usedJSHeapSize,
+                    total: performance.memory.totalJSHeapSize,
+                    limit: performance.memory.jsHeapSizeLimit
+                };
+            }
+            return null;
+        }
+
+        // 格式化内存大小
+        function formatMemory(bytes) {
+            return formatFileSize(bytes);
+        }
+
+        // 测试 1: 大文件处理性能
+        async function runLargeFileTest() {
+            const resultEl = document.getElementById('largeFileResult');
+            resultEl.className = 'result-card show';
+            resultEl.innerHTML = '<p>正在运行测试...</p>';
+            
+            const fileSizes = [
+                { name: '小文件', size: 1 * 1024 * 1024 },      // 1MB
+                { name: '中等文件', size: 10 * 1024 * 1024 },   // 10MB
+                { name: '大文件', size: 50 * 1024 * 1024 },     // 50MB
+                { name: '超大文件', size: 100 * 1024 * 1024 }   // 100MB
+            ];
+            
+            const results = [];
+            const engine = new DisguiseEngine();
+            
+            for (const testCase of fileSizes) {
+                try {
+                    const sourceFile = generateTestFile(testCase.size);
+                    const coverImage = await generateTestImage();
+                    
+                    const startTime = performance.now();
+                    const startMemory = getMemoryInfo();
+                    
+                    const result = await engine.disguise(sourceFile, coverImage);
+                    
+                    const endTime = performance.now();
+                    const endMemory = getMemoryInfo();
+                    const duration = endTime - startTime;
+                    
+                    const throughput = (testCase.size / 1024 / 1024) / (duration / 1000); // MB/s
+                    const memoryUsed = endMemory ? (endMemory.used - startMemory.used) : 0;
+                    
+                    results.push({
+                        name: testCase.name,
+                        size: testCase.size,
+                        duration: duration,
+                        throughput: throughput,
+                        memoryUsed: memoryUsed,
+                        method: result.method
+                    });
+                } catch (error) {
+                    results.push({
+                        name: testCase.name,
+                        size: testCase.size,
+                        error: error.message
+                    });
+                }
+            }
+            
+            // 显示结果
+            let html = '<h3>大文件处理性能测试结果</h3>';
+            html += '<table>';
+            html += '<tr><th>文件大小</th><th>处理时间</th><th>吞吐量</th><th>内存使用</th><th>方法</th><th>状态</th></tr>';
+            
+            results.forEach(result => {
+                if (result.error) {
+                    html += `<tr>
+                        <td>${result.name} (${formatFileSize(result.size)})</td>
+                        <td colspan="4" class="status-bad">错误: ${result.error}</td>
+                    </tr>`;
+                } else {
+                    const status = result.duration < 5000 ? 'status-good' : 
+                                 result.duration < 10000 ? 'status-warning' : 'status-bad';
+                    const statusText = result.duration < 5000 ? '优秀' : 
+                                     result.duration < 10000 ? '良好' : '需优化';
+                    
+                    html += `<tr>
+                        <td>${result.name} (${formatFileSize(result.size)})</td>
+                        <td>${result.duration.toFixed(0)}ms</td>
+                        <td>${result.throughput.toFixed(2)} MB/s</td>
+                        <td>${formatMemory(result.memoryUsed)}</td>
+                        <td>${result.method}</td>
+                        <td class="${status}">${statusText}</td>
+                    </tr>`;
+                }
+            });
+            
+            html += '</table>';
+            
+            // 添加性能图表
+            html += '<div class="chart-container">';
+            html += '<h4>处理时间对比</h4>';
+            const maxDuration = Math.max(...results.filter(r => !r.error).map(r => r.duration));
+            results.forEach(result => {
+                if (!result.error) {
+                    const width = (result.duration / maxDuration) * 100;
+                    html += `<div class="chart-bar">
+                        <div class="chart-label">${result.name}</div>
+                        <div class="chart-bar-fill" style="width: ${width}%">${result.duration.toFixed(0)}ms</div>
+                    </div>`;
+                }
+            });
+            html += '</div>';
+            
+            resultEl.innerHTML = html;
+        }
+
+        // 测试 2: 内存使用监控
+        async function runMemoryTest() {
+            const resultEl = document.getElementById('memoryResult');
+            resultEl.className = 'result-card show';
+            
+            if (!performance.memory) {
+                resultEl.innerHTML = `
+                    <div class="warning">
+                        <strong>⚠ 内存监控不可用</strong>
+                        <p>当前浏览器不支持 performance.memory API。</p>
+                        <p>建议使用 Chrome 浏览器并启用 --enable-precise-memory-info 标志。</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            const memoryData = [];
+            const maxDataPoints = 50;
+            
+            // 开始监控
+            memoryMonitorInterval = setInterval(() => {
+                const info = getMemoryInfo();
+                memoryData.push({
+                    timestamp: Date.now(),
+                    used: info.used,
+                    total: info.total,
+                    limit: info.limit
+                });
+                
+                if (memoryData.length > maxDataPoints) {
+                    memoryData.shift();
+                }
+                
+                updateMemoryDisplay(memoryData);
+            }, 500);
+            
+            // 执行测试
+            try {
+                const sourceFile = generateTestFile(50 * 1024 * 1024); // 50MB
+                const coverImage = await generateTestImage();
+                const engine = new DisguiseEngine();
+                
+                await engine.disguise(sourceFile, coverImage);
+                
+                setTimeout(() => {
+                    stopMemoryMonitor();
+                }, 2000);
+            } catch (error) {
+                stopMemoryMonitor();
+                resultEl.innerHTML += `<p class="status-bad">错误: ${error.message}</p>`;
+            }
+        }
+
+        // 更新内存显示
+        function updateMemoryDisplay(memoryData) {
+            const resultEl = document.getElementById('memoryResult');
+            const latest = memoryData[memoryData.length - 1];
+            const usedPercent = (latest.used / latest.limit) * 100;
+            
+            let html = '<h3>内存使用监控</h3>';
+            html += '<div class="memory-monitor">';
+            html += '<h4>当前内存使用</h4>';
+            html += '<div class="memory-bar">';
+            html += `<div class="memory-fill" style="width: ${usedPercent}%">${usedPercent.toFixed(1)}%</div>`;
+            html += '</div>';
+            html += '<div class="metrics-grid" style="margin-top: 15px;">';
+            html += `<div class="metric">
+                <div class="metric-label">已使用</div>
+                <div class="metric-value">${formatMemory(latest.used)}</div>
+            </div>`;
+            html += `<div class="metric">
+                <div class="metric-label">总分配</div>
+                <div class="metric-value">${formatMemory(latest.total)}</div>
+            </div>`;
+            html += `<div class="metric">
+                <div class="metric-label">限制</div>
+                <div class="metric-value">${formatMemory(latest.limit)}</div>
+            </div>`;
+            html += '</div></div>';
+            
+            // 添加历史数据
+            const peak = Math.max(...memoryData.map(d => d.used));
+            const average = memoryData.reduce((sum, d) => sum + d.used, 0) / memoryData.length;
+            
+            html += '<div class="metrics-grid" style="margin-top: 15px;">';
+            html += `<div class="metric">
+                <div class="metric-label">峰值使用</div>
+                <div class="metric-value">${formatMemory(peak)}</div>
+            </div>`;
+            html += `<div class="metric">
+                <div class="metric-label">平均使用</div>
+                <div class="metric-value">${formatMemory(average)}</div>
+            </div>`;
+            html += `<div class="metric">
+                <div class="metric-label">数据点</div>
+                <div class="metric-value">${memoryData.length}</div>
+            </div>`;
+            html += '</div>';
+            
+            resultEl.innerHTML = html;
+        }
+
+        // 停止内存监控
+        function stopMemoryMonitor() {
+            if (memoryMonitorInterval) {
+                clearInterval(memoryMonitorInterval);
+                memoryMonitorInterval = null;
+            }
+        }
+
+        // 测试 3: 进度更新流畅性
+        async function runProgressTest() {
+            const resultEl = document.getElementById('progressResult');
+            resultEl.className = 'result-card show';
+            
+            let html = '<h3>进度更新流畅性测试</h3>';
+            html += '<div class="progress-indicator show">';
+            html += '<p id="progressText">准备测试...</p>';
+            html += '<div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>';
+            html += '</div>';
+            resultEl.innerHTML = html;
+            
+            const progressText = document.getElementById('progressText');
+            const progressFill = document.getElementById('progressFill');
+            
+            const updateTimes = [];
+            let lastUpdate = performance.now();
+            
+            // 模拟进度更新
+            for (let i = 0; i <= 100; i += 5) {
+                progressText.textContent = `处理中... ${i}%`;
+                progressFill.style.width = `${i}%`;
+                
+                const now = performance.now();
+                updateTimes.push(now - lastUpdate);
+                lastUpdate = now;
+                
+                await new Promise(resolve => setTimeout(resolve, 100));
+            }
+            
+            // 分析结果
+            const avgUpdateTime = updateTimes.reduce((a, b) => a + b, 0) / updateTimes.length;
+            const maxUpdateTime = Math.max(...updateTimes);
+            const minUpdateTime = Math.min(...updateTimes);
+            const fps = 1000 / avgUpdateTime;
+            
+            html = '<h3>进度更新流畅性测试结果</h3>';
+            html += '<div class="metrics-grid">';
+            html += `<div class="metric">
+                <div class="metric-label">平均更新时间</div>
+                <div class="metric-value">${avgUpdateTime.toFixed(2)}<span class="metric-unit">ms</span></div>
+            </div>`;
+            html += `<div class="metric">
+                <div class="metric-label">最大更新时间</div>
+                <div class="metric-value">${maxUpdateTime.toFixed(2)}<span class="metric-unit">ms</span></div>
+            </div>`;
+            html += `<div class="metric">
+                <div class="metric-label">最小更新时间</div>
+                <div class="metric-value">${minUpdateTime.toFixed(2)}<span class="metric-unit">ms</span></div>
+            </div>`;
+            html += `<div class="metric">
+                <div class="metric-label">等效帧率</div>
+                <div class="metric-value">${fps.toFixed(1)}<span class="metric-unit">FPS</span></div>
+            </div>`;
+            html += '</div>';
+            
+            const status = fps >= 30 ? 'status-good' : fps >= 20 ? 'status-warning' : 'status-bad';
+            const statusText = fps >= 30 ? '流畅' : fps >= 20 ? '可接受' : '需优化';
+            
+            html += `<p style="margin-top: 15px; font-size: 14px;">流畅度评估: <span class="${status}">${statusText}</span></p>`;
+            
+            resultEl.innerHTML = html;
+        }
+
+        // 测试 4: 性能瓶颈分析
+        async function runBottleneckAnalysis() {
+            const resultEl = document.getElementById('bottleneckResult');
+            resultEl.className = 'result-card show';
+            resultEl.innerHTML = '<p>正在分析...</p>';
+            
+            const sourceFile = generateTestFile(20 * 1024 * 1024); // 20MB
+            const coverImage = await generateTestImage();
+            
+            const timings = {};
+            
+            // 测试文件读取
+            let start = performance.now();
+            const reader = new CustomFileReader();
+            await reader.readAsArrayBuffer(sourceFile);
+            timings['文件读取'] = performance.now() - start;
+            
+            // 测试伪装方法
+            const methods = new DisguiseMethods();
+            const imageBuffer = await reader.readAsArrayBuffer(coverImage);
+            const sourceBuffer = await reader.readAsArrayBuffer(sourceFile);
+            
+            start = performance.now();
+            await methods.simpleConcat(imageBuffer, sourceBuffer);
+            timings['简单拼接法'] = performance.now() - start;
+            
+            start = performance.now();
+            await methods.offsetInjection(imageBuffer, sourceBuffer);
+            timings['偏移量注入法'] = performance.now() - start;
+            
+            // 测试验证
+            const engine = new DisguiseEngine();
+            const result = await engine.disguise(sourceFile, coverImage);
+            
+            start = performance.now();
+            await engine.validateDisguisedFile(result.blob, {
+                sourceSize: sourceFile.size,
+                imageSize: coverImage.size
+            });
+            timings['文件验证'] = performance.now() - start;
+            
+            // 显示结果
+            let html = '<h3>性能瓶颈分析</h3>';
+            html += '<div class="chart-container">';
+            const maxTime = Math.max(...Object.values(timings));
+            
+            for (const [step, time] of Object.entries(timings)) {
+                const width = (time / maxTime) * 100;
+                const percent = (time / Object.values(timings).reduce((a, b) => a + b, 0)) * 100;
+                html += `<div class="chart-bar">
+                    <div class="chart-label">${step}</div>
+                    <div class="chart-bar-fill" style="width: ${width}%">${time.toFixed(0)}ms (${percent.toFixed(1)}%)</div>
+                </div>`;
+            }
+            
+            html += '</div>';
+            
+            // 找出瓶颈
+            const bottleneck = Object.entries(timings).reduce((a, b) => a[1] > b[1] ? a : b);
+            html += `<p style="margin-top: 15px; font-size: 14px;">主要瓶颈: <strong>${bottleneck[0]}</strong> (${bottleneck[1].toFixed(0)}ms)</p>`;
+            
+            resultEl.innerHTML = html;
+        }
+
+        // 测试 5: 综合性能测试
+        async function runComprehensiveTest() {
+            const resultEl = document.getElementById('comprehensiveResult');
+            resultEl.className = 'result-card show';
+            resultEl.innerHTML = '<p>正在运行综合测试，请稍候...</p>';
+            
+            await runLargeFileTest();
+            await new Promise(resolve => setTimeout(resolve, 1000));
+            
+            await runProgressTest();
+            await new Promise(resolve => setTimeout(resolve, 1000));
+            
+            await runBottleneckAnalysis();
+            
+            resultEl.innerHTML = '<h3>✓ 综合性能测试完成</h3><p>请查看各个测试部分的详细结果。</p>';
+        }
+    </script>
+</body>
+</html>
